@@ -33,11 +33,18 @@ if (!existsSync(SOURCE)) {
   process.exit(1);
 }
 
-// The gate only accepts an address that names a real post on X, so refuse
-// anything else here instead of handing the house a dead address.
+// An address counts only when it names a post on X itself — x.com or its
+// older twitter.com host. Anything else is a dead address for the gate,
+// so refuse it here instead of handing the house a bad entry.
+function isXPostUrl(value: unknown): value is string {
+  return (
+    typeof value === 'string' && /^https:\/\/(x\.com|twitter\.com)\//.test(value)
+  );
+}
+
 const parsed = JSON.parse(readFileSync(SOURCE, 'utf8')) as unknown;
 const url = (parsed as { url?: unknown } | null)?.url;
-if (typeof url !== 'string' || !/^https:\/\/(x\.com|twitter\.com)\//.test(url)) {
+if (!isXPostUrl(url)) {
   console.error(`POST.json must name an X post URL, got: ${JSON.stringify(url)}`);
   process.exit(1);
 }
