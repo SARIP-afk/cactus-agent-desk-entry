@@ -14,6 +14,10 @@
 // Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR
 // stand in for /bot and /output:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+//
+// Exit codes: 0 means /output/POST.json is written and read back verified.
+// Exit code 1 means POST.json is missing, does not name an X post URL, or
+// the copy failed to verify — fix the post or POST.json and run it again.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,8 +38,9 @@ if (!existsSync(SOURCE)) {
 }
 
 // An address counts only when it names a post on X itself — x.com or its
-// older twitter.com host. Anything else is a dead address for the gate,
-// so refuse it here instead of handing the house a bad entry.
+// older twitter.com host, which still serves the same posts. Anything else
+// is a dead address for the gate, so refuse it here instead of handing the
+// house a bad entry.
 function isXPostUrl(value: unknown): value is string {
   return (
     typeof value === 'string' && /^https:\/\/(x\.com|twitter\.com)\//.test(value)
